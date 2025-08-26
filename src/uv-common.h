@@ -235,14 +235,14 @@ void uv__threadpool_cleanup(void);
 
 #define uv__req_register(loop, req)                                           \
   do {                                                                        \
-    (loop)->active_reqs.count++;                                              \
+	  atomic_fetch_add_explicit(&(loop)->active_reqs.count, 1, memory_order_relaxed);\
   }                                                                           \
   while (0)
 
 #define uv__req_unregister(loop, req)                                         \
   do {                                                                        \
     assert(uv__has_active_reqs(loop));                                        \
-    (loop)->active_reqs.count--;                                              \
+    atomic_fetch_sub_explicit(&(loop)->active_reqs.count, 1, memory_order_relaxed);\
   }                                                                           \
   while (0)
 
